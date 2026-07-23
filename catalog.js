@@ -1,6 +1,5 @@
 export const catalog = [
   { key: 'netflix', name: 'Netflix', amountCents: 9900, displayPrice: '￥99/3个月' },
-  { key: 'plus-topup', name: 'Plus代充', amountCents: 19900, displayPrice: '￥199/月' },
   { key: 'member', name: '会员', amountCents: 2000, displayPrice: '￥20/月' },
   { key: 'spotify', name: 'Spotify', amountCents: 5900, displayPrice: '￥59/3个月' },
   { key: 'disney', name: 'Disney', amountCents: 19900, displayPrice: '￥199/年' },
@@ -37,7 +36,7 @@ export const catalog = [
   { key: 'smart-nas', name: '银河次时代智能NAS', amountCents: 400000, displayPrice: '¥4000 起' }
 ];
 
-export const allowedProductKeys = new Set(['plus-topup', 'member']);
+export const allowedProductKeys = new Set(['member']);
 
 export function findProduct(name) {
   return catalog.find((product) => product.name === name);

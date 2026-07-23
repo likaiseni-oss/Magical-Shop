@@ -95,16 +95,6 @@ const productData = {
     { name: 'API 企业采购', price: '企业专属', tags: ['企业折扣', '对公开票', '专属商务支持'], sold: '企业专属方案', note: '点击进入采购页面' },
     { name: 'Gemini API', price: '按量付费', tags: ['按量付费', '支持开票'], sold: '已售：127', note: '3小时前有人购买' }
   ],
-  AI服务: [
-    { name: 'Midjourney', price: '￥69/月', tags: ['仅提供会员服务', '不保障快速时长', '禁用第三方客户端', '有验证次数'], sold: '已售：62869', note: '3小时前有人购买' },
-    { name: 'runway', price: '￥150/月', tags: ['文生视频', '多模态 AI 生成视频', 'Gen2 模型', 'Gen3 模型'], sold: '已售：424', note: '1小时前有人购买' },
-    { name: 'Plus代充', price: '￥199/月', tags: ['售后保障', '充你自己的号'], sold: '已售：62656', note: '30分钟前有人购买' },
-    { name: 'Super Gk', price: '￥80/月', tags: ['AI 服务', '会员权益'], sold: '已售：4577', note: '3小时前有人购买' },
-    { name: 'Gk-xAI代充', price: '￥199/月', tags: ['AI 服务', '代充服务'], sold: '已售：1444', note: '1小时前有人购买' },
-    { name: 'GeminiPro', price: '￥49/月', tags: ['AI 助手', '效率提升'], sold: '已售：14947', note: '1小时前有人购买' },
-    { name: 'Codex Api包月', price: '￥153/月', tags: ['新一代编程神器', '官方原版安装'], sold: '已售：5941', note: '3小时前有人购买' },
-    { name: 'Claude Code API', price: '按量付费', tags: ['AI 编程', 'API 服务'], sold: '已售：1256', note: '点击购买立即上车' }
-  ],
   银河路由器: [
     { name: '金星路由器', price: '¥550 起', tags: ['极致的电视娱乐体验', '家庭影音方案'], sold: '设备方案', note: '等你来电感受' },
     { name: 'Apple TV', price: '¥1749 起', tags: ['极致的电视娱乐体验', 'Apple 生态'], sold: '设备方案', note: '等你来电感受' },
@@ -131,7 +121,6 @@ const productData = {
 
 const productImages = {
   Netflix: './assets/products/netflix.png',
-  'Plus代充': './assets/products/plus-topup.webp',
   会员: './assets/products/member.png',
   Spotify: './assets/products/spotify.png',
   Disney: './assets/products/disney.webp',
@@ -184,9 +173,9 @@ let selectedProduct = null;
 const collectionCodes = {
   alipay: { href: 'https://qr.alipay.com/2m612760ekkz69vnd23fj74', label: '打开支付宝' }
 };
-const retainedProductNames = new Set(['Plus代充', '会员']);
+const retainedProductNames = new Set(['会员']);
 Object.keys(productData).forEach((category) => { productData[category] = productData[category].filter((product) => retainedProductNames.has(product.name)); });
-const retainedCategories = new Set(['推荐', 'AI服务']);
+const retainedCategories = new Set(['推荐']);
 document.querySelectorAll('.category-item').forEach((item) => { if (!retainedCategories.has(item.dataset.category)) item.remove(); });
 
 function showDirectPaymentLink(status, method, orderNumber, message) {
@@ -211,7 +200,7 @@ function renderProducts(category) {
   productGrid.innerHTML = activeProducts.map((product, index) => `
     <article class="product-card">
       <button class="product-summary" type="button" data-product-toggle aria-expanded="false">
-        <img class="product-image" src="${productImages[product.name] || './assets/products/plus-topup.webp'}" alt="">
+        <img class="product-image" src="${productImages[product.name] || './assets/products/member.png'}" alt="">
         <span class="product-summary-copy"><span class="product-name">${escapeHtml(product.name)}</span><span class="product-price">${escapeHtml(product.price)}</span></span>
         <span class="product-expand" aria-hidden="true">＋</span>
       </button>
@@ -251,7 +240,7 @@ productGrid.addEventListener('click', (event) => {
   const product = activeProducts[Number(button.dataset.productIndex)];
   selectedProduct = product;
   document.getElementById('product-category').textContent = `${activeCategory} · PRODUCT DETAIL`;
-  document.getElementById('product-image').src = productImages[product.name] || './assets/products/plus-topup.webp';
+  document.getElementById('product-image').src = productImages[product.name] || './assets/products/member.png';
   document.getElementById('product-image').alt = product.name;
   document.getElementById('product-title').textContent = product.name;
   document.getElementById('product-price').textContent = product.price;
