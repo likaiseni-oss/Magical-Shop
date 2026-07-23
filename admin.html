@@ -52,8 +52,23 @@
           </div>
 
           <section class="data-panel">
+            <div class="panel-heading"><div><span class="eyebrow">DAILY REPORT</span><h2>每日注册统计</h2></div><span id="daily-total"></span></div>
+            <p class="panel-note">按北京时间统计，最多显示最近 90 天。</p>
+            <div class="table-wrap"><table><thead><tr><th>日期</th><th>注册人数</th><th>注册邮箱</th></tr></thead><tbody id="daily-registration-list"></tbody></table></div>
+          </section>
+
+          <section class="data-panel">
             <div class="panel-heading"><div><span class="eyebrow">CUSTOMERS</span><h2>注册客户</h2></div><span id="user-total"></span></div>
-            <div class="table-wrap"><table><thead><tr><th>邮箱</th><th>注册时间</th></tr></thead><tbody id="user-list"></tbody></table></div>
+            <p class="panel-note">原始密码不会保存，无法查看。客户忘记密码时，可为其生成一次性重置链接。</p>
+            <div class="table-wrap"><table><thead><tr><th>邮箱</th><th>注册时间</th><th>密码处理</th></tr></thead><tbody id="user-list"></tbody></table></div>
+          </section>
+
+          <section class="reset-panel" id="reset-panel" hidden>
+            <div><span class="eyebrow">PASSWORD RESET</span><h2>一次性重置链接</h2></div>
+            <p id="reset-description"></p>
+            <div class="reset-link-row"><a id="reset-link" href="#" target="_blank" rel="noopener"></a><button class="secondary-button" id="copy-reset-link" type="button">复制链接</button></div>
+            <div class="reset-warning">链接 30 分钟内有效，使用一次后立即失效。请通过私密方式发送给客户。</div>
+            <div class="form-message is-success" id="reset-message" aria-live="polite"></div>
           </section>
 
           <section class="data-panel">

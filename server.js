@@ -95,6 +95,10 @@ function verifySecret(value, stored) {
   return crypto.timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'));
 }
 
+function hashResetToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
@@ -164,6 +168,10 @@ function requireAdmin(req, res, next) {
   if (!admin) return res.status(401).json({ error: '请先登录管理员账号' });
   req.admin = admin;
   next();
+}
+
+function publicBaseUrl(req) {
+  return String(process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 }
 
 function orderNo() {
@@ -288,12 +296,55 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
       (SELECT COALESCE(SUM(amount_cents), 0) FROM orders WHERE status = 'paid') AS paid_amount_cents
   `).get();
   const users = db.prepare('SELECT id, email, created_at FROM users WHERE email IS NOT NULL ORDER BY id DESC LIMIT 100').all();
+  const dailyRegistrations = db.prepare(`
+    SELECT
+      date(created_at, '+8 hours') AS registration_date,
+      COUNT(*) AS count,
+      GROUP_CONCAT(email, ',') AS email_list
+    FROM users
+    WHERE email IS NOT NULL
+    GROUP BY date(created_at, '+8 hours')
+    ORDER BY registration_date DESC
+    LIMIT 90
+  `).all().map((row) => ({
+    date: row.registration_date,
+    count: Number(row.count || 0),
+    emails: row.email_list ? String(row.email_list).split(',') : []
+  }));
   const orders = db.prepare(`
     SELECT orders.order_no, orders.product_name, orders.amount_cents, orders.payment_method, orders.status, orders.created_at, orders.paid_at, users.email
     FROM orders LEFT JOIN users ON users.id = orders.user_id
     ORDER BY orders.id DESC LIMIT 100
   `).all();
-  return res.json({ stats, users, orders });
+  return res.json({ stats, users, dailyRegistrations, orders });
+});
+
+app.post('/api/admin/users/:id/reset-link', requireAdmin, (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isInteger(userId) || userId < 1) return res.status(400).json({ error: '无效的客户账号' });
+  const user = db.prepare('SELECT id, email FROM users WHERE id = ? AND email IS NOT NULL').get(userId);
+  if (!user) return res.status(404).json({ error: '客户账号不存在' });
+
+  db.prepare('UPDATE password_reset_tokens SET used_at = COALESCE(used_at, CURRENT_TIMESTAMP) WHERE user_id = ? AND used_at IS NULL').run(user.id);
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = Date.now() + 30 * 60 * 1000;
+  db.prepare('INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)').run(user.id, hashResetToken(token), expiresAt);
+  return res.json({ email: user.email, resetUrl: `${publicBaseUrl(req)}/reset-password?token=${encodeURIComponent(token)}`, expiresAt });
+});
+
+app.post('/api/auth/reset-password', (req, res) => {
+  const token = String(req.body.token || '').trim();
+  const password = String(req.body.password || '');
+  if (!/^[a-f0-9]{64}$/i.test(token) || password.length < 8) return res.status(400).json({ error: '重置链接无效或密码少于 8 位' });
+  const reset = db.prepare(`
+    SELECT id, user_id
+    FROM password_reset_tokens
+    WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?
+  `).get(hashResetToken(token), Date.now());
+  if (!reset) return res.status(400).json({ error: '重置链接已失效，请联系管理员重新生成' });
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashSecret(password), reset.user_id);
+  db.prepare('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = ?').run(reset.id);
+  return res.json({ ok: true });
 });
 
 app.post('/api/orders', requireAuth, async (req, res) => {
@@ -328,6 +379,9 @@ app.get('/style.css', (_req, res) => res.sendFile(path.join(rootDir, 'style.css'
 app.get('/script.js', (_req, res) => res.sendFile(path.join(rootDir, 'script.js')));
 app.get('/admin.css', (_req, res) => res.sendFile(path.join(rootDir, 'admin.css')));
 app.get('/admin.js', (_req, res) => res.sendFile(path.join(rootDir, 'admin.js')));
+app.get('/reset-password', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.html')));
+app.get('/reset-password.js', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.js')));
+app.get('/reset-password.css', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.css')));
 app.use('/assets', express.static(path.join(rootDir, 'assets'), { immutable: true, maxAge: '7d' }));
 
 app.use((error, _req, res, _next) => {
