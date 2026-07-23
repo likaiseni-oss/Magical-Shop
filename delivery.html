@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="format-detection" content="telephone=no, email=no, address=no" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Magical Shop · 专属交付</title>
+    <link rel="stylesheet" href="/delivery.css" />
+  </head>
+  <body>
+    <main class="delivery-shell">
+      <header class="delivery-header">
+        <div class="delivery-mark" aria-hidden="true">✓</div>
+        <h1>您的专属商品已就绪</h1>
+        <div class="delivery-meta">
+          <span>交付编号：<strong id="delivery-code">—</strong></span>
+          <span class="meta-divider">|</span>
+          <span>状态：<strong class="meta-ready">待查看</strong></span>
+        </div>
+      </header>
+
+      <section class="delivery-stack" aria-label="商品交付内容">
+        <article class="delivery-card delivery-card-primary">
+          <div class="delivery-status status-ready"><i></i>内容已准备</div>
+          <div class="delivery-card-label">主商品</div>
+          <div class="delivery-fields">
+            <div class="delivery-field">
+              <div><span class="field-caption">商品名称</span><strong>会员服务</strong></div>
+              <span class="field-badge">主</span>
+            </div>
+            <div class="delivery-field delivery-field-muted">
+              <div><span class="field-caption">交付内容</span><strong>支付确认后由系统安全展示</strong></div>
+              <button class="copy-button" type="button" data-copy-value="">复制</button>
+            </div>
+          </div>
+          <div class="delivery-card-footer"><span>页面生成时间：<strong id="delivery-created">—</strong></span><span>请勿外传</span></div>
+        </article>
+
+        <article class="delivery-card delivery-card-secondary">
+          <div class="delivery-status status-disabled"><i></i>备用内容未启用</div>
+          <div class="delivery-card-label">备用方案</div>
+          <div class="delivery-fields">
+            <div class="delivery-field delivery-field-muted"><div><span class="field-caption">备用内容</span><strong>当前订单没有备用内容</strong></div><button class="copy-button" type="button" data-copy-value="">复制</button></div>
+          </div>
+          <div class="delivery-card-footer"><span>如需帮助请联系客服</span><span>—</span></div>
+        </article>
+      </section>
+
+      <section class="delivery-warning">
+        <span class="warning-icon" aria-hidden="true">!</span>
+        <p>请仅在商品说明允许的范围内使用，不要修改安全设置或用于违规用途。交付链接请勿转发给其他人。</p>
+      </section>
+
+      <footer class="delivery-footer">Magical Shop · 数字商品交付</footer>
+    </main>
+    <div class="delivery-toast" id="delivery-toast" role="status" aria-live="polite">当前页面没有可复制的交付内容</div>
+    <script src="/delivery.js"></script>
+  </body>
+</html>

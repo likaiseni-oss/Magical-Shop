@@ -444,6 +444,12 @@ app.get('/admin.js', (_req, res) => res.sendFile(path.join(rootDir, 'admin.js'))
 app.get('/reset-password', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.html')));
 app.get('/reset-password.js', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.js')));
 app.get('/reset-password.css', (_req, res) => res.sendFile(path.join(rootDir, 'reset-password.css')));
+app.get('/delivery.js', (_req, res) => res.sendFile(path.join(rootDir, 'delivery.js')));
+app.get('/delivery.css', (_req, res) => res.sendFile(path.join(rootDir, 'delivery.css')));
+app.get('/ka/:code', (req, res) => {
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(req.params.code)) return res.status(404).send('Not found');
+  return res.sendFile(path.join(rootDir, 'delivery.html'));
+});
 app.use('/assets', express.static(path.join(rootDir, 'assets'), { immutable: true, maxAge: '7d' }));
 
 app.use((error, _req, res, _next) => {
