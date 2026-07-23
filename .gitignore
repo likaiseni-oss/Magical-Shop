@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+.playwright-mcp/
+outputs/
+work/
+azuki-gallery-reference.png
+category-expand-preview.png
+shiguangji-azuki-color-font-final.png
+shiguangji-azuki-redesign-final.png
+shiguangji-azuki-redesign.png

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7faf8" />
+    <title>Magical Shop · Digital Services</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Magical Shop 首页">
+          <span class="brand-mark brand-logo" aria-hidden="true"><img src="./assets/brand/magical-shop.jpg" alt="" /></span>
+          <span class="brand-name">Magical Shop</span>
+          <span class="brand-note">DIGITAL GALLERY</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#top">HOME</a>
+          <a href="#categories">FILTER</a>
+          <a href="#categories">SHOP</a>
+          <a href="#trust">ABOUT</a>
+        </nav>
+        <div class="top-actions">
+          <a class="icon-button" href="#top" aria-label="返回首页">⌂</a>
+          <button class="order-button" data-modal="order-modal"><span>⌕</span> 订单查询</button>
+          <button class="account-button" id="account-button" data-modal="auth-modal">登录 / 注册</button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="intro-grid" aria-label="店铺概览">
+          <div class="hero-card">
+            <div class="hero-art hero-gif-slide is-active" data-slide="0">
+              <img src="./assets/editorial/sony-tv.gif" alt="索尼电视如何看网飞" />
+              <div class="hero-gif-shade"></div>
+              <div class="hero-gif-copy"><strong>索尼电视如何看网飞？</strong><span>真4K、双杜比的体验如何？</span></div>
+            </div>
+            <div class="hero-art hero-gif-slide" data-slide="1">
+              <img src="./assets/editorial/spotify.gif" alt="三分钟带你玩转 Spotify" />
+              <div class="hero-gif-shade"></div>
+              <div class="hero-gif-copy"><strong>三分钟带你玩转最强音乐软件 Spotify！</strong></div>
+            </div>
+            <div class="hero-art hero-gif-slide" data-slide="2">
+              <img src="./assets/editorial/netflix-light.gif" alt="Xbox 娱乐精选" />
+              <div class="hero-gif-shade"></div>
+              <div class="hero-gif-copy"><strong>Xbox 娱乐精选</strong></div>
+            </div>
+            <div class="hero-art hero-gif-slide" data-slide="3">
+              <img src="./assets/editorial/ps5.gif" alt="PS5 看 Netflix 网站" />
+              <div class="hero-gif-shade"></div>
+              <div class="hero-gif-copy"><strong>PS5 看 Netflix 网站</strong><span>上传版本</span></div>
+            </div>
+            <div class="hero-art hero-gif-slide" data-slide="4">
+              <img src="./assets/editorial/spotify-dark.gif" alt="Spotify 音乐体验" />
+              <div class="hero-gif-shade"></div>
+              <div class="hero-gif-copy"><strong>喜欢听歌的你还没试过 Spotify 吗？</strong><span>世界第一的音乐软件有多强！</span></div>
+            </div>
+            <div class="slider-dots" role="tablist" aria-label="宣传图轮播">
+              <button class="dot is-active" data-slide-to="0" aria-label="查看第 1 张宣传图"></button>
+              <button class="dot" data-slide-to="1" aria-label="查看第 2 张宣传图"></button>
+              <button class="dot" data-slide-to="2" aria-label="查看第 3 张宣传图"></button>
+              <button class="dot" data-slide-to="3" aria-label="查看第 4 张宣传图"></button>
+              <button class="dot" data-slide-to="4" aria-label="查看第 5 张宣传图"></button>
+            </div>
+          </div>
+
+          <aside class="notice-card">
+            <div class="card-heading"><span class="heading-icon">#</span><h2>公告及联系</h2></div>
+            <div class="notice-content">
+              <h3>欢迎来到 Magical Shop，先花 30 秒了解这里。</h3>
+              <ul>
+                <li>数字服务仅用于学习、创作与个人测试，请勿用于违法用途。</li>
+                <li>下单后会收到使用说明，常规问题可先查看帮助文档。</li>
+                <li>商品支持 7 天内售后，遇到问题请保留订单号并联系我们。</li>
+                <li>部分服务存在地区、设备或账号限制，下单前请确认需求。</li>
+              </ul>
+            </div>
+            <div class="notice-actions">
+              <button class="soft-button" data-modal="faq-modal">ⓘ 常见问题</button>
+              <button class="soft-button" data-modal="guide-modal">⌘ 如何购买</button>
+              <button class="soft-button" data-modal="contact-modal">☁ 联系方式</button>
+            </div>
+          </aside>
+        </section>
+
+        <section class="category-card is-collapsed" id="categories">
+          <button class="section-heading category-toggle" id="category-toggle" type="button" aria-expanded="false" aria-controls="category-panel">
+            <span class="heading-title"><span class="pin-icon">●</span><span class="category-heading-text">要来点什么？</span><span class="down-arrow"><span class="toggle-label">展开</span><span class="toggle-chevron" aria-hidden="true">↓</span></span></span>
+          </button>
+          <div class="category-panel" id="category-panel">
+            <div class="category-intro">选择商品分类 <button class="tag-button" data-modal="category-modal">分类区别说明</button><span class="category-count" id="category-count"></span></div>
+            <div class="category-list category-list-wide">
+            <button class="category-item is-selected" data-category="推荐">
+              <span class="category-icon icon-sky">✦</span><span><strong>推荐</strong><small>热门精选</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="影音">
+              <span class="category-icon icon-coral">▶</span><span><strong>影音</strong><small>流媒体会员</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="Vibe Coding">
+              <span class="category-icon icon-violet">⌘</span><span><strong>Vibe Coding</strong><small>开发者工具</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="AI服务">
+              <span class="category-icon icon-lime">AI</span><span><strong>AI服务</strong><small>模型与创作</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="银河路由器">
+              <span class="category-icon icon-blue">⌁</span><span><strong>银河路由器</strong><small>家庭影音设备</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="增值">
+              <span class="category-icon icon-orange">＋</span><span><strong>增值</strong><small>账号与补差价</small></span><span class="category-arrow">›</span>
+            </button>
+            <button class="category-item" data-category="软件商城">
+              <span class="category-icon icon-teal">▦</span><span><strong>软件商城</strong><small>正版软件工具</small></span><span class="category-arrow">›</span>
+            </button>
+            </div>
+            <div class="category-result" aria-live="polite">已为你展示推荐商品</div>
+            <section class="product-section" id="products" aria-label="商品列表">
+              <div class="product-section-heading">
+                <div><span class="modal-eyebrow">SHOP PICKS</span><h2 id="product-heading">推荐商品</h2></div>
+                <span class="product-total" id="product-total"></span>
+              </div>
+              <div class="product-grid" id="product-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="promo-banner" aria-label="站内精选活动">
+          <img src="./assets/banners/banner-1.webp" alt="站内精选活动" />
+          <div class="promo-overlay"><span>精选推荐</span><strong>新服务已上线，去看看今天的好东西</strong></div>
+        </section>
+
+        <section class="trust-strip" id="trust" aria-label="服务承诺">
+          <div><span class="trust-icon">✓</span><span><strong>清晰说明</strong><small>购买前知道自己买什么</small></span></div>
+          <div><span class="trust-icon">⌁</span><span><strong>快速响应</strong><small>工作日内及时处理消息</small></span></div>
+          <div><span class="trust-icon">♡</span><span><strong>安心售后</strong><small>有问题就来找我们</small></span></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a href="#categories">✦ 商品目录</a><span></span>
+        <button data-modal="faq-modal">? 帮助文档</button><span></span>
+        <a href="https://t.me/" target="_blank" rel="noreferrer">◉ Telegram</a><span></span>
+      </footer>
+    </div>
+
+    <div class="floating-actions">
+      <button class="float-info" data-modal="contact-modal" aria-label="打开联系方式">i</button>
+      <button class="float-chat" data-modal="contact-modal" aria-label="打开在线咨询">●</button>
+    </div>
+
+    <div class="modal-backdrop" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-title">
+      <div class="modal-card order-modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">ORDER LOOKUP</span>
+        <h2 id="order-title">查询你的订单</h2>
+        <p>输入订单号，我们会帮你找到最新进度。</p>
+        <label class="field-label" for="order-input">订单号</label>
+        <input id="order-input" class="text-input" placeholder="例如：SGJ-20260723" autocomplete="off" />
+        <button class="primary-button" id="order-submit">查询进度</button>
+        <div class="order-result" id="order-result"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="faq-modal" role="dialog" aria-modal="true" aria-labelledby="faq-title">
+      <div class="modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">QUICK ANSWERS</span>
+        <h2 id="faq-title">常见问题</h2>
+        <div class="faq-list">
+          <details open><summary>下单后多久可以收到？</summary><p>一般会在 5–15 分钟内发送说明；高峰期会有轻微延迟。</p></details>
+          <details><summary>买错了可以换吗？</summary><p>请在下单后 7 天内联系客服，提供订单号和问题截图。</p></details>
+          <details><summary>可以开票或提供收据吗？</summary><p>可以，付款后联系人工客服登记即可。</p></details>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">HOW IT WORKS</span>
+        <h2 id="guide-title">三步完成购买</h2>
+        <div class="steps">
+          <div><b>01</b><span>选择分类</span><small>先找到适合你的服务</small></div>
+          <div><b>02</b><span>确认说明</span><small>仔细阅读使用范围和须知</small></div>
+          <div><b>03</b><span>完成付款</span><small>等待消息与使用指南</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+      <div class="modal-card contact-modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">SAY HELLO</span>
+        <h2 id="contact-title">联系 Magical Shop</h2>
+        <p>把你的订单号或问题发过来，我们会尽快回复。</p>
+        <div class="contact-options"><a href="https://t.me/" target="_blank" rel="noreferrer"><span>◉</span><span><strong>Telegram</strong><small>@shiguangji_support</small></span></a></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="category-modal" role="dialog" aria-modal="true" aria-labelledby="category-title">
+      <div class="modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">CATEGORY NOTES</span>
+        <h2 id="category-title">分类区别说明</h2>
+        <div class="category-notes"><p><b>推荐</b><span>当前最受欢迎的精选商品，适合快速开始浏览。</span></p><p><b>影音</b><span>Netflix、Spotify、Disney、YouTube 等流媒体服务。</span></p><p><b>Vibe Coding / AI服务</b><span>AI 模型、编程助手、图像与视频创作工具。</span></p><p><b>银河路由器</b><span>家庭影音、Apple TV、软路由和智能 NAS 方案。</span></p><p><b>增值 / 软件商城</b><span>账号注册、补差价、Office、Typora 等工具软件。</span></p></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="modal-card auth-modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">YOUR ACCOUNT</span>
+        <h2 id="auth-title">登录 Magical Shop</h2>
+        <div class="auth-tabs"><button class="auth-tab is-active" data-auth-mode="email">邮箱密码</button><button class="auth-tab" data-auth-mode="phone">手机号验证码</button></div>
+        <div class="auth-pane is-active" id="email-auth-pane">
+          <label class="field-label" for="auth-email">邮箱</label>
+          <input id="auth-email" class="text-input" type="email" autocomplete="email" placeholder="you@example.com" />
+          <label class="field-label auth-password-label" for="auth-password">密码</label>
+          <input id="auth-password" class="text-input" type="password" autocomplete="current-password" placeholder="至少 8 位密码" />
+          <div class="auth-actions"><button class="primary-button" id="email-login">登录</button><button class="ghost-button" id="email-register">注册新账号</button></div>
+        </div>
+        <div class="auth-pane" id="phone-auth-pane">
+          <label class="field-label" for="auth-phone">手机号</label>
+          <input id="auth-phone" class="text-input" type="tel" autocomplete="tel" placeholder="请输入手机号" />
+          <label class="field-label auth-password-label" for="auth-code">验证码</label>
+          <div class="code-row"><input id="auth-code" class="text-input" inputmode="numeric" placeholder="6 位验证码" /><button class="code-button" id="send-code">获取验证码</button></div>
+          <button class="primary-button" id="phone-login">手机号登录</button>
+        </div>
+        <div class="auth-message" id="auth-message" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-title">
+      <div class="modal-card product-modal-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow" id="product-category">PRODUCT DETAIL</span>
+        <img class="product-modal-image" id="product-image" src="./assets/products/plus-topup.webp" alt="商品图片" />
+        <h2 id="product-title">商品详情</h2>
+        <div class="product-modal-price" id="product-price"></div>
+        <p id="product-description"></p>
+        <div class="product-modal-tags" id="product-tags"></div>
+        <div class="payment-choices"><button class="payment-button alipay-button" data-pay-method="alipay">支付宝支付</button></div>
+        <div class="payment-status" id="payment-status" aria-live="polite"></div>
+        <button class="ghost-button" data-modal="contact-modal" data-close-product>联系客服</button>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
