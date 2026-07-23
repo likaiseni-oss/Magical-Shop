@@ -609,6 +609,13 @@ body { line-height: 1.5; }
   }
 }
 
+.category-panel .product-note {
+  color: #555;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
 .category-panel .product-section-heading {
   margin-bottom: 16px;
   border-bottom: 1px solid #111;
