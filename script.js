@@ -295,14 +295,6 @@ async function refreshCurrentUser() {
   }
 }
 
-document.querySelectorAll('[data-auth-mode]').forEach((tab) => tab.addEventListener('click', () => {
-  document.querySelectorAll('.auth-tab').forEach((item) => item.classList.remove('is-active'));
-  document.querySelectorAll('.auth-pane').forEach((item) => item.classList.remove('is-active'));
-  tab.classList.add('is-active');
-  document.getElementById(`${tab.dataset.authMode}-auth-pane`).classList.add('is-active');
-  showAuthMessage('');
-}));
-
 async function handleEmailAuth(mode) {
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
@@ -318,38 +310,6 @@ async function handleEmailAuth(mode) {
 
 document.getElementById('email-login').addEventListener('click', () => handleEmailAuth('login'));
 document.getElementById('email-register').addEventListener('click', () => handleEmailAuth('register'));
-
-let codeCooldown = 0;
-document.getElementById('send-code').addEventListener('click', async () => {
-  const phone = document.getElementById('auth-phone').value.trim();
-  const button = document.getElementById('send-code');
-  try {
-    const data = await apiRequest('/api/auth/send-code', { method: 'POST', body: JSON.stringify({ phone }) });
-    showAuthMessage(data.devCode ? `验证码已发送，开发码：${data.devCode}` : '验证码已发送', true);
-    codeCooldown = 60;
-    button.disabled = true;
-    const timer = window.setInterval(() => {
-      codeCooldown -= 1;
-      button.textContent = `${codeCooldown}s 后重试`;
-      if (codeCooldown <= 0) { window.clearInterval(timer); button.disabled = false; button.textContent = '获取验证码'; }
-    }, 1000);
-  } catch (error) {
-    showAuthMessage(error.message);
-  }
-});
-
-document.getElementById('phone-login').addEventListener('click', async () => {
-  const phone = document.getElementById('auth-phone').value.trim();
-  const code = document.getElementById('auth-code').value.trim();
-  try {
-    const data = await apiRequest('/api/auth/phone-login', { method: 'POST', body: JSON.stringify({ phone, code }) });
-    updateAccountButton(data.user);
-    showAuthMessage('登录成功', true);
-    window.setTimeout(() => closeModal(document.getElementById('auth-modal')), 650);
-  } catch (error) {
-    showAuthMessage(error.message);
-  }
-});
 
 document.querySelectorAll('[data-pay-method]').forEach((button) => button.addEventListener('click', async () => {
   if (!selectedProduct) return;

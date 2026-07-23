@@ -95,28 +95,16 @@ function verifySecret(value, stored) {
   return crypto.timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'));
 }
 
-function hashOtp(code) {
-  return crypto.createHmac('sha256', authSecret).update(code).digest('hex');
-}
-
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
-}
-
-function normalizePhone(phone) {
-  return String(phone || '').replace(/[\s-]/g, '').trim();
 }
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function validPhone(phone) {
-  return /^\+?\d{7,15}$/.test(phone);
-}
-
 function publicUser(user) {
-  return { id: user.id, phone: user.phone, email: user.email, phoneVerified: Boolean(user.phone_verified) };
+  return { id: user.id, email: user.email };
 }
 
 function setSession(res, userId) {
@@ -151,33 +139,6 @@ function requireAuth(req, res, next) {
   if (!user) return res.status(401).json({ error: '请先登录' });
   req.user = user;
   next();
-}
-
-const rateBuckets = new Map();
-function allowRate(key, limit, windowMs) {
-  const now = Date.now();
-  const current = rateBuckets.get(key) || { start: now, count: 0 };
-  if (now - current.start > windowMs) {
-    current.start = now;
-    current.count = 0;
-  }
-  current.count += 1;
-  rateBuckets.set(key, current);
-  return current.count <= limit;
-}
-
-async function sendSmsCode(phone, code) {
-  if (process.env.SMS_MODE === 'webhook') {
-    if (!process.env.SMS_PROVIDER_URL || !process.env.SMS_PROVIDER_TOKEN) throw new Error('短信服务未配置');
-    const response = await fetch(process.env.SMS_PROVIDER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.SMS_PROVIDER_TOKEN}` },
-      body: JSON.stringify({ phone, code, template: 'login' })
-    });
-    if (!response.ok) throw new Error(`短信服务返回 ${response.status}`);
-    return;
-  }
-  console.log(`[SMS ${phone}] verification code: ${code}`);
 }
 
 function orderNo() {
@@ -244,42 +205,6 @@ app.post('/api/payments/alipay/notify', express.urlencoded({ extended: false }),
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'shiguangji-store' }));
-
-app.post('/api/auth/send-code', async (req, res) => {
-  const phone = normalizePhone(req.body.phone);
-  if (!validPhone(phone)) return res.status(400).json({ error: '请输入有效手机号' });
-  if (!allowRate(`sms:${phone}`, 3, 10 * 60 * 1000)) return res.status(429).json({ error: '验证码请求过于频繁，请稍后再试' });
-  const code = String(crypto.randomInt(100000, 1000000));
-  db.prepare('INSERT INTO otp_codes (phone, code_hash, expires_at) VALUES (?, ?, ?)').run(phone, hashOtp(code), Date.now() + 5 * 60 * 1000);
-  try {
-    await sendSmsCode(phone, code);
-    return res.json({ ok: true, message: '验证码已发送', devCode: !isProduction && process.env.SMS_MODE !== 'webhook' ? code : undefined });
-  } catch (error) {
-    console.error('SMS error', error);
-    return res.status(502).json({ error: '短信发送失败，请稍后再试' });
-  }
-});
-
-app.post('/api/auth/phone-login', (req, res) => {
-  const phone = normalizePhone(req.body.phone);
-  const code = String(req.body.code || '').trim();
-  if (!validPhone(phone) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: '手机号或验证码格式错误' });
-  const otp = db.prepare('SELECT * FROM otp_codes WHERE phone = ? AND purpose = ? AND used_at IS NULL ORDER BY id DESC LIMIT 1').get(phone, 'login');
-  if (!otp || otp.expires_at < Date.now() || otp.attempts >= 5 || hashOtp(code) !== otp.code_hash) {
-    if (otp) db.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?').run(otp.id);
-    return res.status(400).json({ error: '验证码错误或已过期' });
-  }
-  db.prepare('UPDATE otp_codes SET used_at = ? WHERE id = ?').run(Date.now(), otp.id);
-  let user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
-  if (!user) {
-    const result = db.prepare('INSERT INTO users (phone, phone_verified) VALUES (?, 1)').run(phone);
-    user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
-  } else {
-    db.prepare('UPDATE users SET phone_verified = 1 WHERE id = ?').run(user.id);
-  }
-  setSession(res, user.id);
-  return res.json({ user: publicUser(user) });
-});
 
 app.post('/api/auth/register', (req, res) => {
   const email = normalizeEmail(req.body.email);

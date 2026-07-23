@@ -13,7 +13,6 @@ npm start
 ## 账号系统
 
 - 邮箱注册/登录：直接填写 `AUTH_SECRET` 后即可使用。
-- 手机验证码：开发模式会把验证码打印到服务端日志；上线前设置 `SMS_MODE=webhook`、`SMS_PROVIDER_URL` 和 `SMS_PROVIDER_TOKEN`，让你的短信服务接收 `{ "phone": "手机号", "code": "验证码", "template": "login" }`。
 - 生产环境请把 `NODE_ENV` 设置为 `production`，并设置 `COOKIE_SECURE=true`。
 
 ## 支付系统

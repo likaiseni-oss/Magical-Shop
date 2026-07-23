@@ -199,20 +199,12 @@
         <button class="modal-close" data-close-modal aria-label="关闭">×</button>
         <span class="modal-eyebrow">YOUR ACCOUNT</span>
         <h2 id="auth-title">登录 Magical Shop</h2>
-        <div class="auth-tabs"><button class="auth-tab is-active" data-auth-mode="email">邮箱密码</button><button class="auth-tab" data-auth-mode="phone">手机号验证码</button></div>
         <div class="auth-pane is-active" id="email-auth-pane">
           <label class="field-label" for="auth-email">邮箱</label>
           <input id="auth-email" class="text-input" type="email" autocomplete="email" placeholder="you@example.com" />
           <label class="field-label auth-password-label" for="auth-password">密码</label>
           <input id="auth-password" class="text-input" type="password" autocomplete="current-password" placeholder="至少 8 位密码" />
           <div class="auth-actions"><button class="primary-button" id="email-login">登录</button><button class="ghost-button" id="email-register">注册新账号</button></div>
-        </div>
-        <div class="auth-pane" id="phone-auth-pane">
-          <label class="field-label" for="auth-phone">手机号</label>
-          <input id="auth-phone" class="text-input" type="tel" autocomplete="tel" placeholder="请输入手机号" />
-          <label class="field-label auth-password-label" for="auth-code">验证码</label>
-          <div class="code-row"><input id="auth-code" class="text-input" inputmode="numeric" placeholder="6 位验证码" /><button class="code-button" id="send-code">获取验证码</button></div>
-          <button class="primary-button" id="phone-login">手机号登录</button>
         </div>
         <div class="auth-message" id="auth-message" aria-live="polite"></div>
       </div>
