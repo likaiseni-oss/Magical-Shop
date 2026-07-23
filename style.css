@@ -231,6 +231,14 @@ a { color: inherit; text-decoration: none; }
 .auth-tab.is-active { color: var(--mint-dark); background: #fff; box-shadow: 0 3px 9px rgba(51, 94, 80, .07); }
 .auth-pane { display: none; }
 .auth-pane.is-active { display: block; }
+.account-profile { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #e5eee9; border-radius: 14px; background: #f7fcfa; }
+.account-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #fff; background: var(--mint-dark); font-size: 18px; }
+.account-profile strong, .account-profile small { display: block; }
+.account-profile strong { color: #42514c; font-size: 13px; word-break: break-all; }
+.account-profile small { margin-top: 3px; color: #8a9993; font-size: 11px; }
+.account-security-note { margin: 13px 0 0; color: #899590; font-size: 12px; line-height: 1.6; }
+.account-actions { display: grid; gap: 9px; margin-top: 17px; }
+.account-actions .primary-button { margin-top: 0; }
 .auth-password-label { margin-top: 14px; }
 .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .auth-actions .primary-button { margin-top: 15px; }

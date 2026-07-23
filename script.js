@@ -274,17 +274,39 @@ async function apiRequest(url, options = {}) {
 
 const accountButton = document.getElementById('account-button');
 const authMessage = document.getElementById('auth-message');
+const authTitle = document.getElementById('auth-title');
+const emailAuthPane = document.getElementById('email-auth-pane');
+const accountPane = document.getElementById('account-pane');
+const accountEmail = document.getElementById('account-email');
+const authModal = document.getElementById('auth-modal');
 let currentUser = null;
+let pendingCheckout = false;
 
 function showAuthMessage(message, success = false) {
   authMessage.textContent = message;
   authMessage.style.color = success ? 'var(--mint-dark)' : '#e28c82';
 }
 
+function renderAccountView() {
+  const signedIn = Boolean(currentUser);
+  authTitle.textContent = signedIn ? '我的账户' : '登录 Magical Shop';
+  emailAuthPane.hidden = signedIn;
+  accountPane.hidden = !signedIn;
+  if (signedIn) accountEmail.textContent = currentUser.email || '邮箱账号';
+}
+
 function updateAccountButton(user) {
   currentUser = user;
-  accountButton.textContent = user ? `已登录 · ${user.email || user.phone}` : '登录 / 注册';
+  accountButton.textContent = user ? `已登录 · ${user.email || '我的账户'}` : '登录 / 注册';
+  accountButton.setAttribute('aria-label', user ? '打开账户菜单' : '打开登录注册');
+  renderAccountView();
 }
+
+accountButton.addEventListener('click', () => {
+  showAuthMessage('');
+  renderAccountView();
+  openModal('auth-modal');
+});
 
 async function refreshCurrentUser() {
   try {
@@ -302,7 +324,13 @@ async function handleEmailAuth(mode) {
     const data = await apiRequest(`/api/auth/${mode}`, { method: 'POST', body: JSON.stringify({ email, password }) });
     updateAccountButton(data.user);
     showAuthMessage(mode === 'login' ? '登录成功' : '注册成功', true);
-    window.setTimeout(() => closeModal(document.getElementById('auth-modal')), 650);
+    window.setTimeout(() => {
+      closeModal(authModal);
+      if (pendingCheckout) {
+        pendingCheckout = false;
+        openModal('product-modal');
+      }
+    }, 650);
   } catch (error) {
     showAuthMessage(error.message);
   }
@@ -310,6 +338,25 @@ async function handleEmailAuth(mode) {
 
 document.getElementById('email-login').addEventListener('click', () => handleEmailAuth('login'));
 document.getElementById('email-register').addEventListener('click', () => handleEmailAuth('register'));
+
+document.getElementById('logout-button').addEventListener('click', async () => {
+  const button = document.getElementById('logout-button');
+  button.disabled = true;
+  try {
+    await apiRequest('/api/auth/logout', { method: 'POST' });
+    updateAccountButton(null);
+    showAuthMessage('已退出登录', true);
+    window.setTimeout(() => closeModal(authModal), 500);
+  } catch (error) {
+    showAuthMessage(error.message);
+    button.disabled = false;
+  }
+});
+
+document.getElementById('account-order-button').addEventListener('click', () => {
+  closeModal(authModal);
+  openModal('order-modal');
+});
 
 document.querySelectorAll('[data-pay-method]').forEach((button) => button.addEventListener('click', async () => {
   if (!selectedProduct) return;
@@ -321,6 +368,12 @@ document.querySelectorAll('[data-pay-method]').forEach((button) => button.addEve
     showDirectPaymentLink(status, button.dataset.payMethod, data.orderNo, data.message || '支付订单已创建');
   } catch (error) {
     status.textContent = error.message;
+    if (error.message === '请先登录') {
+      pendingCheckout = true;
+      closeModal(document.getElementById('product-modal'));
+      showAuthMessage('请先登录后再下单');
+      openModal('auth-modal');
+    }
   }
 }));
 
@@ -334,6 +387,11 @@ document.getElementById('order-submit').addEventListener('click', async () => {
     orderResult.textContent = `${data.order.product_name} · ${data.order.status === 'paid' ? '已支付' : '待支付'} · ${data.order.order_no}`;
   } catch (error) {
     orderResult.textContent = error.message;
+    if (error.message === '请先登录') {
+      closeModal(document.getElementById('order-modal'));
+      showAuthMessage('请先登录后查询订单');
+      openModal('auth-modal');
+    }
   }
 });
 orderInput.addEventListener('keydown', (event) => {
