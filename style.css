@@ -218,8 +218,12 @@ a { color: inherit; text-decoration: none; }
 .payment-button { height: 43px; border: 0; border-radius: 11px; color: #fff; font-size: 12px; font-weight: 800; transition: transform .2s, filter .2s; }
 .payment-button:hover { filter: brightness(.96); transform: translateY(-2px); }
 .alipay-button { background: #1677ff; }
-.payment-status { min-height: 25px; margin-top: 10px; color: var(--mint-dark); font-size: 12px; line-height: 1.6; text-align: center; }
-.payment-deeplink { display: inline-flex; align-items: center; justify-content: center; height: 31px; margin: 5px auto 2px; padding: 0 12px; border-radius: 9px; color: #fff; background: var(--mint-dark); font-size: 11px; font-weight: 800; }
+.payment-status { min-height: 25px; margin-top: 10px; padding: 13px 14px; border: 1px solid #dcece5; border-radius: 12px; color: #62736c; background: #f7fcfa; font-size: 12px; line-height: 1.6; text-align: left; }
+.payment-status-title { display: block; color: var(--mint-dark); font-size: 13px; font-weight: 900; text-align: center; }
+.payment-order-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fff; font-size: 11px; }
+.payment-order-line code { color: #263b33; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 700; word-break: break-all; text-align: right; }
+.payment-status-hint { margin: 10px 0 0; color: #75857e; font-size: 11px; text-align: center; }
+.payment-deeplink { display: flex; align-items: center; justify-content: center; width: 100%; height: 36px; margin: 10px 0 0; padding: 0 12px; border-radius: 9px; color: #fff; background: var(--mint-dark); font-size: 12px; font-weight: 900; }
 .ghost-button { width: 100%; height: 41px; border: 1px solid #dfe9e5; border-radius: 11px; color: #84918c; background: #fff; font-size: 12px; font-weight: 700; transition: border-color .2s, color .2s, background .2s; }
 .ghost-button:hover { border-color: var(--mint); color: var(--mint-dark); background: #f3fcf8; }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin: 17px 0 19px; border-radius: 12px; background: #f1f7f4; }

@@ -179,14 +179,27 @@ const retainedCategories = new Set(['推荐']);
 document.querySelectorAll('.category-item').forEach((item) => { if (!retainedCategories.has(item.dataset.category)) item.remove(); });
 
 function showDirectPaymentLink(status, method, orderNumber, message) {
-  status.textContent = `${message}：${orderNumber}。点击下方按钮直接打开支付宝。`;
+  status.replaceChildren();
+  const title = document.createElement('strong');
+  title.className = 'payment-status-title';
+  title.textContent = message;
+  const orderLine = document.createElement('div');
+  orderLine.className = 'payment-order-line';
+  const orderLabel = document.createElement('span');
+  orderLabel.textContent = '订单号';
+  const orderValue = document.createElement('code');
+  orderValue.textContent = orderNumber;
+  orderLine.append(orderLabel, orderValue);
+  const hint = document.createElement('p');
+  hint.className = 'payment-status-hint';
+  hint.textContent = '请点击下方按钮打开支付宝完成支付';
   const directLink = document.createElement('a');
   directLink.className = 'payment-deeplink';
   directLink.href = collectionCodes[method].href;
   directLink.target = '_blank';
   directLink.rel = 'noreferrer';
   directLink.textContent = collectionCodes[method].label;
-  status.append(directLink);
+  status.append(title, orderLine, hint, directLink);
 }
 
 function renderProducts(category) {
