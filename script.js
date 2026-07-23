@@ -366,14 +366,23 @@ document.querySelectorAll('[data-pay-method]').forEach((button) => button.addEve
   }
 }));
 
-const orderInput = document.getElementById('order-input');
+const orderEmail = document.getElementById('order-email');
 const orderResult = document.getElementById('order-result');
 document.getElementById('order-submit').addEventListener('click', async () => {
-  const orderNumber = orderInput.value.trim();
-  if (!orderNumber) { orderResult.textContent = '请先输入订单号，再查询进度。'; return; }
+  const email = orderEmail.value.trim();
+  if (!email) { orderResult.textContent = '请先输入下单邮箱，再查询进度。'; return; }
   try {
-    const data = await apiRequest(`/api/orders/${encodeURIComponent(orderNumber)}`);
-    orderResult.textContent = `${data.order.product_name} · ${data.order.status === 'paid' ? '已支付' : '待支付'} · ${data.order.order_no}`;
+    const data = await apiRequest(`/api/orders?email=${encodeURIComponent(email)}`);
+    if (!data.orders.length) {
+      orderResult.textContent = '该邮箱暂时没有订单记录。';
+      return;
+    }
+    const orderItems = data.orders.map((order) => {
+      const status = order.status === 'paid' ? '已支付' : '待支付';
+      const amount = `￥${(order.amount_cents / 100).toFixed(2)}`;
+      return `<div class="order-item"><div><strong>${escapeHtml(order.product_name)}</strong><small>${escapeHtml(order.order_no)}</small></div><span>${amount}<b>${status}</b></span></div>`;
+    }).join('');
+    orderResult.innerHTML = `<div class="order-list">${orderItems}</div>`;
   } catch (error) {
     orderResult.textContent = error.message;
     if (error.message === '请先登录') {
@@ -383,7 +392,10 @@ document.getElementById('order-submit').addEventListener('click', async () => {
     }
   }
 });
-orderInput.addEventListener('keydown', (event) => {
+document.querySelector('.order-button')?.addEventListener('click', () => {
+  if (currentUser?.email) orderEmail.value = currentUser.email;
+});
+orderEmail.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') document.getElementById('order-submit').click();
 });
 

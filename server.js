@@ -254,10 +254,12 @@ app.post('/api/orders', requireAuth, async (req, res) => {
   }
 });
 
-app.get('/api/orders/:orderNo', requireAuth, (req, res) => {
-  const order = db.prepare('SELECT order_no, product_name, amount_cents, payment_method, status, created_at, paid_at FROM orders WHERE order_no = ? AND user_id = ?').get(req.params.orderNo, req.user.id);
-  if (!order) return res.status(404).json({ error: '订单不存在' });
-  return res.json({ order });
+app.get('/api/orders', requireAuth, (req, res) => {
+  const email = normalizeEmail(req.query.email);
+  if (!validEmail(email)) return res.status(400).json({ error: '请输入有效邮箱' });
+  if (email !== normalizeEmail(req.user.email)) return res.status(403).json({ error: '只能查询当前登录邮箱的订单' });
+  const orders = db.prepare('SELECT order_no, product_name, amount_cents, payment_method, status, created_at, paid_at FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 20').all(req.user.id);
+  return res.json({ orders });
 });
 
 app.get('/', (_req, res) => res.sendFile(path.join(rootDir, 'index.html')));
