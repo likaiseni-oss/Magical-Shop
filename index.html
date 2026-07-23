@@ -212,12 +212,20 @@
             <span><strong id="account-email"></strong><small>邮箱账号 · 已登录</small></span>
           </div>
           <p class="account-security-note">登录状态已保存，可以继续选择商品下单。</p>
+          <div class="account-password-form">
+            <label class="field-label" for="current-password">当前密码</label>
+            <input id="current-password" class="text-input" type="password" autocomplete="current-password" placeholder="请输入当前密码" />
+            <label class="field-label" for="new-password">新密码</label>
+            <input id="new-password" class="text-input" type="password" autocomplete="new-password" placeholder="8-128 位" />
+            <button class="ghost-button" id="change-password-button" type="button">修改密码</button>
+          </div>
           <div class="account-actions">
             <button class="ghost-button" id="account-order-button">查询我的订单</button>
             <button class="primary-button" id="logout-button">退出登录</button>
           </div>
         </div>
         <div class="auth-message" id="auth-message" aria-live="polite"></div>
+        <p class="auth-help">忘记密码？请联系客服获取一次性重置链接。</p>
       </div>
     </div>
 
@@ -233,6 +241,17 @@
         <div class="payment-choices"><button class="payment-button alipay-button" data-pay-method="alipay">支付宝支付</button></div>
         <div class="payment-status" id="payment-status" aria-live="polite"></div>
         <button class="ghost-button" data-modal="contact-modal" data-close-product>联系客服</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="payment-result-modal" role="dialog" aria-modal="true" aria-labelledby="payment-result-title">
+      <div class="modal-card payment-result-card">
+        <button class="modal-close" data-close-modal aria-label="关闭">×</button>
+        <span class="modal-eyebrow">PAYMENT STATUS</span>
+        <h2 id="payment-result-title">支付状态</h2>
+        <p id="payment-result-text"></p>
+        <div class="payment-result-order"><span>订单号</span><code id="payment-result-order-number"></code></div>
+        <button class="primary-button" id="payment-result-order-button" type="button">查看我的订单</button>
       </div>
     </div>
 

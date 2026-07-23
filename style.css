@@ -303,6 +303,16 @@ a { color: inherit; text-decoration: none; }
   .float-info, .float-chat { width: 54px; height: 54px; }
 }
 
+.auth-help { margin-top: 10px; color: #89948f; font-size: 11px; text-align: center; }
+.account-password-form { display: grid; gap: 7px; margin-top: 16px; padding-top: 15px; border-top: 1px solid #e5eee9; }
+.account-password-form .field-label { margin-top: 0; }
+.account-password-form .ghost-button { margin-top: 6px; }
+.payment-result-card { text-align: center; }
+.payment-result-card > p { margin: 12px 0 0; }
+.payment-result-order { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 10px 12px; border: 1px solid #dfe9e5; background: #fff; font-size: 11px; text-align: left; }
+.payment-result-order code { color: #263b33; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; word-break: break-all; text-align: right; }
+.payment-result-card .primary-button { width: 100%; margin-top: 14px; }
+
 @media (max-width: 390px) {
   .brand-name { font-size: 18px; }
   .order-button { padding: 0 11px; }

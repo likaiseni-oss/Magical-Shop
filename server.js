@@ -56,7 +56,9 @@ db.exec(fs.readFileSync(path.join(rootDir, 'schema.sql'), 'utf8'));
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false }));
+const authAttempts = new Map();
 
 function envText(name) {
   return String(process.env[name] || '').replace(/\\n/g, '\n');
@@ -104,7 +106,31 @@ function normalizeEmail(email) {
 }
 
 function validEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function authRateLimit(req, res, next) {
+  const email = normalizeEmail(req.body.email);
+  const key = `${req.path}:${req.ip || 'unknown'}:${email}`;
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  if (authAttempts.size > 10000) {
+    for (const [entryKey, entry] of authAttempts) {
+      if (now - entry.startedAt >= windowMs) authAttempts.delete(entryKey);
+    }
+  }
+  const current = authAttempts.get(key);
+  if (!current || now - current.startedAt >= windowMs) {
+    authAttempts.set(key, { startedAt: now, attempts: 1 });
+  } else if (current.attempts >= 8) {
+    const retryAfter = Math.max(1, Math.ceil((windowMs - (now - current.startedAt)) / 1000));
+    res.setHeader('Retry-After', retryAfter);
+    return res.status(429).json({ error: '尝试次数过多，请稍后再试' });
+  } else {
+    current.attempts += 1;
+  }
+  res.on('finish', () => { if (res.statusCode < 400) authAttempts.delete(key); });
+  next();
 }
 
 function publicUser(user) {
@@ -198,7 +224,7 @@ function createAlipayPageUrl(order) {
     timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
     version: '1.0',
     notify_url: process.env.ALIPAY_NOTIFY_URL || `${process.env.PUBLIC_BASE_URL}/api/payments/alipay/notify`,
-    return_url: process.env.ALIPAY_RETURN_URL || `${process.env.PUBLIC_BASE_URL}/?payment=success`,
+    return_url: process.env.ALIPAY_RETURN_URL || `${process.env.PUBLIC_BASE_URL}/api/payments/alipay/return`,
     biz_content: JSON.stringify({
       out_trade_no: order.order_no,
       product_code: 'FAST_INSTANT_TRADE_PAY',
@@ -217,6 +243,13 @@ function markOrderPaid(orderNumber, providerTradeNo) {
   db.prepare(`UPDATE orders SET status = 'paid', provider_trade_no = ?, paid_at = COALESCE(paid_at, CURRENT_TIMESTAMP) WHERE order_no = ? AND status <> 'paid'`).run(providerTradeNo || null, orderNumber);
 }
 
+function validateAlipayOrder(params) {
+  const order = db.prepare('SELECT order_no, amount_cents FROM orders WHERE order_no = ?').get(params.out_trade_no);
+  if (!order || params.app_id !== process.env.ALIPAY_APP_ID) return null;
+  if (String(params.total_amount || '') !== amountYuan(order.amount_cents)) return null;
+  return order;
+}
+
 function verifyAlipayNotification(params) {
   const publicKey = envText('ALIPAY_PUBLIC_KEY');
   if (!publicKey) return !isProduction;
@@ -227,6 +260,7 @@ function verifyAlipayNotification(params) {
 app.post('/api/payments/alipay/notify', express.urlencoded({ extended: false }), (req, res) => {
   try {
     if (!verifyAlipayNotification(req.body)) return res.send('fail');
+    if (!validateAlipayOrder(req.body)) return res.send('fail');
     if (req.body.trade_status === 'TRADE_SUCCESS' || req.body.trade_status === 'TRADE_FINISHED') markOrderPaid(req.body.out_trade_no, req.body.trade_no);
     return res.send('success');
   } catch (error) {
@@ -235,14 +269,23 @@ app.post('/api/payments/alipay/notify', express.urlencoded({ extended: false }),
   }
 });
 
+app.get('/api/payments/alipay/return', (req, res) => {
+  const params = req.query;
+  const verified = verifyAlipayNotification(params);
+  const order = verified ? validateAlipayOrder(params) : null;
+  if (order && (params.trade_status === 'TRADE_SUCCESS' || params.trade_status === 'TRADE_FINISHED')) markOrderPaid(order.order_no, params.trade_no);
+  const result = order ? (order.status === 'paid' || params.trade_status === 'TRADE_SUCCESS' || params.trade_status === 'TRADE_FINISHED' ? 'success' : 'pending') : 'failed';
+  return res.redirect(`${publicBaseUrl(req)}/?payment=${result}&order=${encodeURIComponent(params.out_trade_no || '')}`);
+});
+
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'shiguangji-store' }));
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', authRateLimit, (req, res) => {
   const email = normalizeEmail(req.body.email);
   const password = String(req.body.password || '');
-  if (!validEmail(email) || password.length < 8) return res.status(400).json({ error: '请输入有效邮箱，密码至少 8 位' });
+  if (!validEmail(email) || password.length < 8 || password.length > 128) return res.status(400).json({ error: '请输入有效邮箱，密码为 8-128 位' });
   if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: '该邮箱已注册' });
   const result = db.prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)').run(email, hashSecret(password));
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
@@ -250,13 +293,22 @@ app.post('/api/auth/register', (req, res) => {
   return res.json({ user: publicUser(user) });
 });
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', authRateLimit, (req, res) => {
   const email = normalizeEmail(req.body.email);
   const password = String(req.body.password || '');
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
   if (!user || !verifySecret(password, user.password_hash)) return res.status(401).json({ error: '邮箱或密码错误' });
   setSession(res, user.id);
   return res.json({ user: publicUser(user) });
+});
+
+app.post('/api/auth/change-password', requireAuth, (req, res) => {
+  const currentPassword = String(req.body.currentPassword || '');
+  const newPassword = String(req.body.newPassword || '');
+  if (newPassword.length < 8 || newPassword.length > 128) return res.status(400).json({ error: '新密码为 8-128 位' });
+  if (!verifySecret(currentPassword, req.user.password_hash)) return res.status(401).json({ error: '当前密码错误' });
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashSecret(newPassword), req.user.id);
+  return res.json({ ok: true });
 });
 
 app.get('/api/auth/me', (req, res) => {
@@ -363,6 +415,16 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     console.error('Payment create error', error);
     return res.status(502).json({ error: error.message || '支付订单创建失败' });
   }
+});
+
+app.get('/api/orders/:orderNo', requireAuth, (req, res) => {
+  const order = db.prepare(`
+    SELECT order_no, product_name, amount_cents, payment_method, status, created_at, paid_at
+    FROM orders
+    WHERE order_no = ? AND user_id = ?
+  `).get(req.params.orderNo, req.user.id);
+  if (!order) return res.status(404).json({ error: '订单不存在' });
+  return res.json({ order });
 });
 
 app.get('/api/orders', requireAuth, (req, res) => {

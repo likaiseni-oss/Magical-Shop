@@ -191,6 +191,17 @@ function showDirectPaymentLink(status, method, orderNumber, message) {
   status.append(title, orderLine, hint, directLink);
 }
 
+function showPaymentResult(order, fallbackStatus = '') {
+  const title = document.getElementById('payment-result-title');
+  const text = document.getElementById('payment-result-text');
+  const orderNumber = document.getElementById('payment-result-order-number');
+  const status = order?.status || fallbackStatus;
+  title.textContent = status === 'paid' ? '支付已确认' : status === 'pending' ? '支付结果确认中' : '支付未完成';
+  text.textContent = status === 'paid' ? '支付宝已确认收款，订单正在进入处理流程。' : status === 'pending' ? '已返回店铺，支付宝通知可能还在传输，请稍后刷新订单。' : '暂未确认到有效支付，请不要重复付款。';
+  orderNumber.textContent = order?.order_no || '—';
+  openModal('payment-result-modal');
+}
+
 function renderProducts(category) {
   activeCategory = category;
   activeProducts = productData[category] || [];
@@ -301,8 +312,10 @@ async function refreshCurrentUser() {
   try {
     const data = await apiRequest('/api/auth/me');
     updateAccountButton(data.user);
+    return data.user;
   } catch {
     updateAccountButton(null);
+    return null;
   }
 }
 
@@ -338,6 +351,23 @@ document.getElementById('logout-button').addEventListener('click', async () => {
     window.setTimeout(() => closeModal(authModal), 500);
   } catch (error) {
     showAuthMessage(error.message);
+    button.disabled = false;
+  }
+});
+
+document.getElementById('change-password-button').addEventListener('click', async () => {
+  const button = document.getElementById('change-password-button');
+  const currentPassword = document.getElementById('current-password').value;
+  const newPassword = document.getElementById('new-password').value;
+  button.disabled = true;
+  try {
+    await apiRequest('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) });
+    document.getElementById('current-password').value = '';
+    document.getElementById('new-password').value = '';
+    showAuthMessage('密码修改成功', true);
+  } catch (error) {
+    showAuthMessage(error.message);
+  } finally {
     button.disabled = false;
   }
 });
@@ -399,4 +429,47 @@ orderEmail.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') document.getElementById('order-submit').click();
 });
 
-refreshCurrentUser();
+document.getElementById('payment-result-order-button').addEventListener('click', () => {
+  closeModal(document.getElementById('payment-result-modal'));
+  if (!currentUser) {
+    showAuthMessage('请先登录后查看订单');
+    openModal('auth-modal');
+    return;
+  }
+  orderEmail.value = currentUser.email;
+  openModal('order-modal');
+  document.getElementById('order-submit').click();
+});
+
+async function handlePaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const paymentStatus = params.get('payment');
+  const orderNo = params.get('order');
+  if (!paymentStatus && !orderNo) return;
+  history.replaceState({}, document.title, window.location.pathname);
+  if (!orderNo) {
+    showPaymentResult(null, paymentStatus === 'success' ? 'pending' : 'failed');
+    return;
+  }
+  if (!currentUser) await refreshCurrentUser();
+  if (!currentUser) {
+    showPaymentResult({ order_no: orderNo, status: paymentStatus === 'success' ? 'pending' : 'failed' }, paymentStatus);
+    return;
+  }
+  let order = null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      order = (await apiRequest(`/api/orders/${encodeURIComponent(orderNo)}`)).order;
+      if (order.status === 'paid' || paymentStatus === 'failed') break;
+    } catch {
+      break;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 1500));
+  }
+  showPaymentResult(order || { order_no: orderNo, status: paymentStatus === 'success' ? 'pending' : 'failed' }, paymentStatus);
+}
+
+(async () => {
+  await refreshCurrentUser();
+  await handlePaymentReturn();
+})();
