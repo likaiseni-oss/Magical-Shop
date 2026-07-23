@@ -35,17 +35,6 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-const categoryCard = document.getElementById('categories');
-const categoryToggle = document.getElementById('category-toggle');
-const categoryToggleLabel = categoryToggle?.querySelector('.toggle-label');
-const categoryToggleChevron = categoryToggle?.querySelector('.toggle-chevron');
-categoryToggle?.addEventListener('click', () => {
-  const expanded = categoryCard.classList.toggle('is-collapsed') === false;
-  categoryToggle.setAttribute('aria-expanded', String(expanded));
-  if (categoryToggleLabel) categoryToggleLabel.textContent = expanded ? '关闭' : '展开';
-  if (categoryToggleChevron) categoryToggleChevron.textContent = expanded ? '↑' : '↓';
-});
-
 const slides = document.querySelectorAll('.hero-art');
 const dots = document.querySelectorAll('.dot');
 let activeSlide = 0;
