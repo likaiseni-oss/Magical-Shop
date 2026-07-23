@@ -141,6 +141,31 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function setAdminSession(res, email) {
+  const token = signToken({ sub: `admin:${email}`, role: 'admin', email, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8 });
+  const secure = process.env.COOKIE_SECURE === 'true' || isProduction;
+  res.setHeader('Set-Cookie', `sg_admin_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800${secure ? '; Secure' : ''}`);
+}
+
+function clearAdminSession(res) {
+  res.setHeader('Set-Cookie', 'sg_admin_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+}
+
+function getAdminFromRequest(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const payload = verifyToken(cookies.sg_admin_session);
+  const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL);
+  if (!payload || payload.role !== 'admin' || !adminEmail || payload.email !== adminEmail) return null;
+  return payload;
+}
+
+function requireAdmin(req, res, next) {
+  const admin = getAdminFromRequest(req);
+  if (!admin) return res.status(401).json({ error: '请先登录管理员账号' });
+  req.admin = admin;
+  next();
+}
+
 function orderNo() {
   return `SGJ${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(3).toString('hex').toUpperCase()}`.slice(0, 28);
 }
@@ -236,6 +261,41 @@ app.post('/api/auth/logout', (_req, res) => {
   return res.json({ ok: true });
 });
 
+app.post('/api/admin/login', (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  const password = String(req.body.password || '');
+  const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL);
+  if (!adminEmail) return res.status(503).json({ error: '管理员账号尚未配置，请先设置 ADMIN_EMAIL' });
+  if (email !== adminEmail) return res.status(401).json({ error: '管理员邮箱或密码错误' });
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(adminEmail);
+  if (!user || !user.password_hash || !verifySecret(password, user.password_hash)) return res.status(401).json({ error: '管理员邮箱或密码错误' });
+  setAdminSession(res, adminEmail);
+  return res.json({ admin: { email: adminEmail } });
+});
+
+app.post('/api/admin/logout', (_req, res) => {
+  clearAdminSession(res);
+  return res.json({ ok: true });
+});
+
+app.get('/api/admin/me', requireAdmin, (req, res) => res.json({ admin: { email: req.admin.email } }));
+
+app.get('/api/admin/overview', requireAdmin, (_req, res) => {
+  const stats = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM users WHERE email IS NOT NULL) AS user_count,
+      (SELECT COUNT(*) FROM orders) AS order_count,
+      (SELECT COALESCE(SUM(amount_cents), 0) FROM orders WHERE status = 'paid') AS paid_amount_cents
+  `).get();
+  const users = db.prepare('SELECT id, email, created_at FROM users WHERE email IS NOT NULL ORDER BY id DESC LIMIT 100').all();
+  const orders = db.prepare(`
+    SELECT orders.order_no, orders.product_name, orders.amount_cents, orders.payment_method, orders.status, orders.created_at, orders.paid_at, users.email
+    FROM orders LEFT JOIN users ON users.id = orders.user_id
+    ORDER BY orders.id DESC LIMIT 100
+  `).all();
+  return res.json({ stats, users, orders });
+});
+
 app.post('/api/orders', requireAuth, async (req, res) => {
   const product = findProduct(String(req.body.productName || ''));
   const paymentMethod = String(req.body.paymentMethod || '');
@@ -263,8 +323,11 @@ app.get('/api/orders', requireAuth, (req, res) => {
 });
 
 app.get('/', (_req, res) => res.sendFile(path.join(rootDir, 'index.html')));
+app.get('/admin', (_req, res) => res.sendFile(path.join(rootDir, 'admin.html')));
 app.get('/style.css', (_req, res) => res.sendFile(path.join(rootDir, 'style.css')));
 app.get('/script.js', (_req, res) => res.sendFile(path.join(rootDir, 'script.js')));
+app.get('/admin.css', (_req, res) => res.sendFile(path.join(rootDir, 'admin.css')));
+app.get('/admin.js', (_req, res) => res.sendFile(path.join(rootDir, 'admin.js')));
 app.use('/assets', express.static(path.join(rootDir, 'assets'), { immutable: true, maxAge: '7d' }));
 
 app.use((error, _req, res, _next) => {

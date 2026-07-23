@@ -13,6 +13,7 @@ npm start
 ## 账号系统
 
 - 邮箱注册/登录：直接填写 `AUTH_SECRET` 后即可使用。
+- 管理后台：先用邮箱注册一个管理员账号，再把该邮箱填写到 Railway 的 `ADMIN_EMAIL`，后台地址为 `/admin`。
 - 生产环境请把 `NODE_ENV` 设置为 `production`，并设置 `COOKIE_SECURE=true`。
 
 ## 支付系统

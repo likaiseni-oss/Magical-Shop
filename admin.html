@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Magical Shop · 管理后台</title>
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <header class="admin-topbar">
+        <a class="admin-brand" href="/">
+          <span class="admin-mark">MS</span>
+          <span><strong>Magical Shop</strong><small>管理后台</small></span>
+        </a>
+        <a class="back-link" href="/">返回店铺</a>
+      </header>
+
+      <main>
+        <section class="login-panel" id="login-view">
+          <span class="eyebrow">PRIVATE AREA</span>
+          <h1>管理员登录</h1>
+          <p>使用已注册的管理员邮箱进入客户与订单后台。</p>
+          <form id="admin-login-form">
+            <label for="admin-email">管理员邮箱</label>
+            <input id="admin-email" type="email" autocomplete="username" placeholder="admin@example.com" required />
+            <label for="admin-password">账户密码</label>
+            <input id="admin-password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+            <button class="primary-button" type="submit">进入后台</button>
+          </form>
+          <div class="form-message" id="login-message" aria-live="polite"></div>
+        </section>
+
+        <section id="dashboard-view" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <span class="eyebrow">STORE CONTROL</span>
+              <h1>客户与订单</h1>
+              <p id="admin-identity"></p>
+            </div>
+            <div class="dashboard-actions">
+              <button class="secondary-button" id="refresh-button" type="button">刷新数据</button>
+              <button class="dark-button" id="admin-logout" type="button">退出后台</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <article><span>注册客户</span><strong id="user-count">0</strong></article>
+            <article><span>订单总数</span><strong id="order-count">0</strong></article>
+            <article><span>已支付金额</span><strong id="paid-amount">￥0.00</strong></article>
+          </div>
+
+          <section class="data-panel">
+            <div class="panel-heading"><div><span class="eyebrow">CUSTOMERS</span><h2>注册客户</h2></div><span id="user-total"></span></div>
+            <div class="table-wrap"><table><thead><tr><th>邮箱</th><th>注册时间</th></tr></thead><tbody id="user-list"></tbody></table></div>
+          </section>
+
+          <section class="data-panel">
+            <div class="panel-heading"><div><span class="eyebrow">ORDERS</span><h2>最近订单</h2></div><span id="order-total"></span></div>
+            <div class="table-wrap"><table><thead><tr><th>订单号</th><th>客户邮箱</th><th>商品</th><th>金额</th><th>状态</th><th>创建时间</th></tr></thead><tbody id="order-list"></tbody></table></div>
+          </section>
+          <div class="dashboard-message" id="dashboard-message" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+    <script src="./admin.js"></script>
+  </body>
+</html>
