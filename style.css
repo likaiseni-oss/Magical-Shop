@@ -666,9 +666,11 @@ body { line-height: 1.5; }
 .category-panel .product-summary-copy {
   display: flex;
   min-width: 0;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
 }
 
 .category-panel .product-name {
@@ -678,6 +680,7 @@ body { line-height: 1.5; }
   font-size: 14px;
   font-weight: 900;
   letter-spacing: 0;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -687,6 +690,7 @@ body { line-height: 1.5; }
   color: #dd323f;
   font-size: 12px;
   font-weight: 900;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -939,7 +943,14 @@ body { line-height: 1.5; }
 }
 
 .category-panel .product-bottom {
+  position: relative;
+  justify-content: center;
   gap: 8px;
+}
+
+.category-panel .product-sold {
+  position: absolute;
+  left: 0;
 }
 
 @media (max-width: 760px) {

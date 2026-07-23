@@ -218,7 +218,7 @@ function renderProducts(category) {
       <div class="product-details" aria-hidden="true"><div class="product-details-inner">
         <div class="product-meta">${product.tags.map((tag) => `<span class="product-tag">${escapeHtml(tag)}</span>`).join('')}</div>
         <p class="product-note">${escapeHtml(product.note)}</p>
-        <div class="product-bottom"><span class="product-sold">${escapeHtml(product.sold)}</span><button class="product-detail-button" data-product-index="${index}">查看详情</button></div>
+        <div class="product-bottom"><span class="product-sold">${escapeHtml(product.sold)}</span><button class="product-detail-button" data-product-index="${index}">立即支付</button></div>
       </div></div>
     </article>
   `).join('');
