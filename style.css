@@ -1222,8 +1222,8 @@ body { line-height: 1.5; }
   object-fit: contain;
   object-position: center bottom;
   filter: saturate(.92) contrast(1.02);
-  mix-blend-mode: multiply;
-  opacity: .94;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 
 .footer-nav,
