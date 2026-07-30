@@ -133,10 +133,28 @@
         </section>
       </main>
 
-      <footer class="footer">
-        <a href="#categories">✦ 商品目录</a><span></span>
-        <button data-modal="faq-modal">? 帮助文档</button><span></span>
-        <a href="https://t.me/" target="_blank" rel="noreferrer">◉ Telegram</a><span></span>
+      <footer class="footer azuki-footer">
+        <div class="azuki-footer-inner">
+          <div class="azuki-footer-copy">
+            <div class="footer-logo" aria-label="Magical Shop">MAGICAL</div>
+            <h2>订阅邮件列表</h2>
+            <form class="footer-subscribe" id="footer-subscribe-form">
+              <label class="sr-only" for="footer-email">邮箱地址</label>
+              <input id="footer-email" name="email" type="email" placeholder="your@example.com" autocomplete="email" required />
+              <button type="submit" aria-label="提交订阅">→</button>
+            </form>
+            <p class="footer-subscribe-message" id="footer-subscribe-message" aria-live="polite"></p>
+            <nav class="footer-links" aria-label="页脚导航">
+              <a href="#categories">✦ 商品目录</a>
+              <button type="button" data-modal="faq-modal">? 帮助文档</button>
+              <a href="https://t.me/" target="_blank" rel="noreferrer">◉ Telegram</a>
+            </nav>
+            <p class="footer-copyright">© 2026 Magical Shop. 保留所有权利。</p>
+          </div>
+          <div class="footer-art" aria-hidden="true">
+            <img src="./assets/products/member.png" alt="" />
+          </div>
+        </div>
       </footer>
     </div>
 

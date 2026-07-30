@@ -441,6 +441,15 @@ document.getElementById('payment-result-order-button').addEventListener('click',
   document.getElementById('order-submit').click();
 });
 
+document.getElementById('footer-subscribe-form')?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const emailInput = document.getElementById('footer-email');
+  const message = document.getElementById('footer-subscribe-message');
+  if (!emailInput || !message) return;
+  message.textContent = `已记录 ${emailInput.value.trim()}，订阅功能即将开放。`;
+  emailInput.value = '';
+});
+
 async function handlePaymentReturn() {
   const params = new URLSearchParams(window.location.search);
   const paymentStatus = params.get('payment');
